@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    /* ─── Theme Variables ─────────────────────────────── */
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f5;
+      --bg-tertiary: #eaeaea;
+      --text: #333333;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --border: #e0e0e0;
+      --brand: #0d99ff;
+      --brand-hover: #0b85e0;
+      --brand-subtle: #e6f4ff;
+      --error: #f24822;
+      --error-subtle: #fef0ec;
+      --warning: #ffb020;
+      --warning-subtle: #fff8ec;
+      --success: #14ae5c;
+      --success-subtle: #e9f9ef;
+      --tag-missing: #f24822;
+      --tag-missing-bg: #fef0ec;
+      --tag-incorrect: #c47a0a;
+      --tag-incorrect-bg: #fff8ec;
+    }
+
+    [data-theme="dark"] {
+      --bg: #2c2c2c;
+      --bg-secondary: #383838;
+      --bg-tertiary: #444444;
+      --text: #e0e0e0;
+      --text-secondary: #aaaaaa;
+      --text-tertiary: #777777;
+      --border: #555555;
+      --brand: #0d99ff;
+      --brand-hover: #339dff;
+      --brand-subtle: #1a3a50;
+      --error: #f24822;
+      --error-subtle: #3c1a13;
+      --warning: #ffb020;
+      --warning-subtle: #3c2f10;
+      --success: #14ae5c;
+      --success-subtle: #132e1e;
+      --tag-missing: #f77;
+      --tag-missing-bg: #3c1a13;
+      --tag-incorrect: #fc6;
+      --tag-incorrect-bg: #3c2f10;
+    }
+
+    /* ─── Base ────────────────────────────────────────── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    /* ─── Left Panel (Controls) ───────────────────────── */
+    .panel-left {
+      width: 320px;
+      min-width: 280px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow-y: auto;
+    }
+
+    /* ─── Right Panel (Results) ───────────────────────── */
+    .panel-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    /* ─── Panel Divider (drag handle) ─────────────────── */
+    .panel-divider {
+      width: 5px;
+      cursor: col-resize;
+      background: var(--border);
+      flex-shrink: 0;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+
+    .panel-divider:hover,
+    .panel-divider.dragging {
+      background: var(--brand);
+    }
+
+    .panel-divider::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -4px;
+      right: -4px;
+      bottom: 0;
+    }
+
+    /* ─── Header ──────────────────────────────────────── */
+    .header {
+      padding: 14px 16px 10px;
+      background: var(--bg);
+    }
+
+    .header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .header p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .selection-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--brand-subtle);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .selection-badge.empty {
+      background: var(--bg-tertiary);
+      color: var(--text-tertiary);
+    }
+
+    /* ─── KPI Cards ───────────────────────────────────── */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .kpi-card {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi-value.total {
+      color: var(--brand);
+    }
+
+    .kpi-value.missing {
+      color: var(--error);
+    }
+
+    .kpi-value.incorrect {
+      color: var(--warning);
+    }
+
+    .kpi-value.fixed {
+      color: var(--success);
+    }
+
+    .kpi-label {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-top: 2px;
+    }
+
+    /* ─── Filter Section ──────────────────────────────── */
+    .filter-section {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+
+    /* Issue Type chips — radio-style */
+    .issue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .issue-chip:hover {
+      border-color: var(--text-tertiary);
+    }
+
+    .issue-chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Property Type chips — multi-select with unique colors */
+    .prop-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .prop-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      border: 1.5px solid transparent;
+      opacity: 1;
+    }
+
+    .prop-chip.inactive {
+      opacity: 0.35;
+      filter: grayscale(0.7);
+    }
+
+    /* Color palette for each prop group */
+    .prop-chip[data-group="Fill"] {
+      background: #f3e8ff;
+      color: #7c3aed;
+      border-color: #ddd6fe;
+    }
+
+    .prop-chip[data-group="Stroke"] {
+      background: #dbeafe;
+      color: #2563eb;
+      border-color: #bfdbfe;
+    }
+
+    .prop-chip[data-group="Spacing"] {
+      background: #dcfce7;
+      color: #16a34a;
+      border-color: #bbf7d0;
+    }
+
+    .prop-chip[data-group="Sizing"] {
+      background: #ffedd5;
+      color: #ea580c;
+      border-color: #fed7aa;
+    }
+
+    .prop-chip[data-group="Text"] {
+      background: #fce7f3;
+      color: #db2777;
+      border-color: #fbcfe8;
+    }
+
+    .prop-chip[data-group="Effect"] {
+      background: #e0f2fe;
+      color: #0284c7;
+      border-color: #bae6fd;
+    }
+
+    .prop-chip[data-group="Corner Radius"] {
+      background: #fef9c3;
+      color: #a16207;
+      border-color: #fde68a;
+    }
+
+    /* Dark theme overrides for chip colors */
+    [data-theme="dark"] .prop-chip[data-group="Fill"] {
+      background: #3b1e6e;
+      color: #c4b5fd;
+      border-color: #5b21b6;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Stroke"] {
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-color: #1d4ed8;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Spacing"] {
+      background: #14532d;
+      color: #86efac;
+      border-color: #166534;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Sizing"] {
+      background: #431407;
+      color: #fdba74;
+      border-color: #9a3412;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Text"] {
+      background: #500724;
+      color: #f9a8d4;
+      border-color: #9d174d;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Effect"] {
+      background: #0c4a6e;
+      color: #7dd3fc;
+      border-color: #0369a1;
+    }
+
+    [data-theme="dark"] .prop-chip[data-group="Corner Radius"] {
+      background: #422006;
+      color: #fcd34d;
+      border-color: #92400e;
+    }
+
+    .deselect-link {
+      font-size: 10px;
+      color: var(--brand);
+      cursor: pointer;
+      margin-left: auto;
+      text-decoration: none;
+    }
+
+    .deselect-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ─── Action Bar ──────────────────────────────────── */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      margin-top: auto;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-bar .btn {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+      color: var(--text);
+      border-color: var(--text-tertiary);
+    }
+
+    /* ─── Scroll Area ─────────────────────────────────── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* ─── Right Panel Header ──────────────────────────── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .results-header .count {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    /* ─── States ──────────────────────────────────────── */
+    .results-empty,
+    .all-clear,
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .loading {
+      display: none;
+    }
+
+    .loading.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .emoji {
+      font-size: 32px;
+    }
+
+    /* ─── Results Container ───────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .status-bar .count {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    /* ─── Group Headers (property-type collapsible) ───── */
+    .variant-group {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .variant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-secondary);
+      transition: background 0.1s ease;
+    }
+
+    .variant-header:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .variant-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .variant-arrow {
+      display: inline-block;
+      font-size: 8px;
+      transition: transform 0.2s ease;
+      transform: rotate(0deg);
+    }
+
+    .variant-arrow.open {
+      transform: rotate(90deg);
+    }
+
+    .variant-issues-count {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .variant-issues-count.has-issues {
+      background: var(--error-subtle);
+      color: var(--error);
+    }
+
+    .variant-body {
+      display: none;
+    }
+
+    .variant-body.open {
+      display: block;
+    }
+
+    /* ─── Finding Row ─────────────────────────────────── */
+    .finding-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 0;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+      transition: background 0.1s ease;
+    }
+
+    .finding-row:last-child {
+      border-bottom: none;
+    }
+
+    .finding-row:hover {
+      background: var(--bg-secondary);
+    }
+
+    .finding-check {
+      padding-top: 2px;
+    }
+
+    .finding-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .finding-details {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .finding-actions {
+      display: flex;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .btn-highlight {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .btn-highlight:hover {
+      background: var(--bg-tertiary);
+      color: var(--text);
+      border-color: var(--text-tertiary);
+    }
+
+    .btn-highlight svg {
+      width: 10px;
+      height: 10px;
+      fill: currentColor;
+    }
+
+    .finding-headline {
+      display: flex;
+      align-items: baseline;
+      gap: 0;
+      flex-wrap: wrap;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .finding-layer {
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .finding-props {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    .finding-dot {
+      color: var(--text-tertiary);
+      margin: 0 5px;
+      font-size: 10px;
+    }
+
+    .tag {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .tag-missing {
+      background: var(--tag-missing-bg);
+      color: var(--tag-missing);
+    }
+
+    .tag-incorrect {
+      background: var(--tag-incorrect-bg);
+      color: var(--tag-incorrect);
+    }
+
+    /* ─── Inline Property-Type Badge ──────────────────── */
+    .prop-badge {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    /* ─── Group By Select ─────────────────────────────── */
+    .group-by-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .group-by-select {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .group-by-select:focus {
+      border-color: var(--brand);
+    }
+
+    /* ─── Simplified finding variant values ───────────── */
+    .finding-variant-vals {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    .finding-values {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      padding-left: 2px;
+    }
+
+    .finding-var-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .finding-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      min-width: 62px;
+    }
+
+    .finding-arrow {
+      color: var(--text-tertiary);
+      font-size: 10px;
+      margin: 0 2px;
+    }
+
+    .color-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .var-name {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 10px;
+      color: var(--text);
+      background: var(--bg-tertiary);
+      padding: 1px 5px;
+      border-radius: 3px;
+      word-break: break-all;
+    }
+
+    .var-name.none {
+      color: var(--error);
+      font-style: italic;
+      background: var(--error-subtle);
+    }
+
+    /* ─── Select All Bar ──────────────────────────────── */
+    .select-all-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .select-all-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .select-all-label input {
+      accent-color: var(--brand);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    .selected-count {
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    /* ─── Summary Footer ──────────────────────────────── */
+    .summary-footer {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .summary-footer .btn {
+      white-space: nowrap;
+    }
+
+    .summary-stats {
+      display: flex;
+      gap: 12px;
+    }
+
+    .stat {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .stat strong {
+      font-weight: 700;
+    }
+
+    /* ─── Toast ───────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: var(--error);
+      color: #fff;
+    }
+
+    /* ─── No Results Message ──────────────────────────── */
+    .no-filter-results {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    /* ─── Resize Corner ───────────────────────────────── */
+    .resize-handle {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+      z-index: 200;
+      opacity: 0.5;
+      transition: opacity 0.15s;
+    }
+
+    .resize-handle:hover {
+      opacity: 1;
+    }
+
+    .resize-handle::before,
+    .resize-handle::after {
+      content: '';
+      position: absolute;
+      background: var(--text-tertiary);
+      border-radius: 1px;
+    }
+
+    .resize-handle::before {
+      width: 8px;
+      height: 2px;
+      bottom: 3px;
+      right: 3px;
+      transform: rotate(-45deg);
+    }
+
+    .resize-handle::after {
+      width: 5px;
+      height: 2px;
+      bottom: 6px;
+      right: 2px;
+      transform: rotate(-45deg);
+    }
+
+    /* ─── Responsive ──────────────────────────────────── */
+
+    /* Narrow window: stack to single column */
+    @media (max-width: 560px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .panel-left {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow-y: visible;
+      }
+
+      .kpi-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .action-bar {
+        margin-top: 0;
+        border-top: none;
+      }
+    }
+
+    /* Wide results panel: side-by-side current/suggested */
+    @media (min-width: 800px) {
+      .finding-values {
+        flex-direction: row;
+        gap: 16px;
+      }
+
+      .finding-var-line {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- ═══ LEFT PANEL: Controls ═══ -->
+    <div class="panel-left">
+      <!-- Header -->
+      <div class="header">
+        <p>Scan component sets for missing or incorrect variable bindings</p>
+        <div id="selectionBadge" class="selection-badge empty">
+          No selection
+        </div>
+      </div>
+
+      <!-- KPI Cards (hidden until results) -->
+      <div class="kpi-bar" id="kpiBar" style="display:none;">
+        <div class="kpi-card">
+          <div class="kpi-value total" id="kpiTotal">0</div>
+          <div class="kpi-label">Total Issues</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value missing" id="kpiMissing">0</div>
+          <div class="kpi-label">No Variable</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value incorrect" id="kpiIncorrect">0</div>
+          <div class="kpi-label">Incorrect</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value fixed" id="kpiFixed">0</div>
+          <div class="kpi-label">Fixed</div>
+        </div>
+      </div>
+
+      <!-- Filters (hidden until results) -->
+      <div class="filter-section" id="filterSection" style="display:none;">
+        <div class="filter-label">Issue Type</div>
+        <div class="filter-row" id="issueFilterRow">
+          <span class="issue-chip active" data-filter="all">All Issues</span>
+          <span class="issue-chip" data-filter="missing">⊘ No Variable</span>
+          <span class="issue-chip" data-filter="incorrect">⚠ Incorrect Variable</span>
+        </div>
+        <div class="filter-label" style="margin-top:8px;">Variable Type</div>
+        <div class="prop-chip-row" id="propFilterRow">
+          <span class="prop-chip" data-group="Fill">Fill</span>
+          <span class="prop-chip" data-group="Stroke">Stroke</span>
+          <span class="prop-chip" data-group="Spacing">Spacing</span>
+          <span class="prop-chip" data-group="Sizing">Sizing</span>
+          <span class="prop-chip" data-group="Text">Text</span>
+          <span class="prop-chip" data-group="Effect">Effect</span>
+          <span class="prop-chip" data-group="Corner Radius">Corner Radius</span>
+          <a class="deselect-link" id="deselectAllLink">Deselect All</a>
+        </div>
+        <div class="group-by-row">
+          <span class="filter-label" style="margin:0;">Group By</span>
+          <select class="group-by-select" id="groupBySelect">
+            <option value="__propertyGroup">Variable Type</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Bar (pushed to bottom of left panel) -->
+      <div class="action-bar">
+        <button class="btn btn-primary" id="scanBtn" disabled>
+          Scan Selection
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ PANEL DIVIDER ═══ -->
+    <div class="panel-divider" id="panelDivider"></div>
+
+    <!-- ═══ RIGHT PANEL: Results ═══ -->
+    <div class="panel-right">
+      <!-- Right Panel Header -->
+      <div class="results-header" id="resultsHeader" style="display:none;">
+        <span><span class="count" id="filteredCount">0</span> issues found</span>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="scroll-area">
+        <!-- Empty State -->
+        <div id="emptyState" class="results-empty">
+          <div class="emoji">📋</div>
+          <p>Select a component set and click <strong>Scan Selection</strong> to begin auditing.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading">
+          <div class="spinner"></div>
+          <p id="loadingTitle">Scanning…</p>
+          <p id="loadingStep" style="font-size:11px;color:var(--text-tertiary);margin-top:2px;"></p>
+        </div>
+
+        <!-- All Clear State -->
+        <div id="allClearState" class="all-clear" style="display:none;">
+          <div class="emoji">✅</div>
+          <h3>All Clear</h3>
+          <p>No missing or incorrect variable bindings found.</p>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsContainer" style="display:none;">
+          <div class="select-all-bar" id="selectAllBar">
+            <label class="select-all-label">
+              <input type="checkbox" id="selectAllCheck">
+              Select all with suggestions
+            </label>
+            <span class="selected-count" id="selectedCount">0 selected</span>
+          </div>
+          <div id="findingsList"></div>
+          <div id="noFilterResults" class="no-filter-results" style="display:none;">
+            <div class="emoji" style="font-size:24px;">🔍</div>
+            <p>No issues match the current filters.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Footer -->
+      <div class="summary-footer" id="summaryFooter" style="display:none;">
+        <div class="summary-stats">
+          <div class="stat">🔴 <strong id="missingCount">0</strong> missing</div>
+          <div class="stat">🟡 <strong id="incorrectCount">0</strong> incorrect</div>
+        </div>
+        <button class="btn btn-success" id="applyBtn" disabled>
+          Apply Fixes
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Resize Handle -->
+    <div class="resize-handle" id="resizeHandle"></div>
+  </div>
+
+  <script>
+    // ─── Theme ──────────────────────────────────────────
+
+    function updateThemeFromClass() {
+      var isDark = document.documentElement.classList.contains('figma-dark');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    }
+
+    var themeObserver = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        if (mutation.attributeName === 'class') updateThemeFromClass();
+      });
+    });
+    themeObserver.observe(document.documentElement, { attributes: true });
+    updateThemeFromClass();
+
+    // ─── Resize Handle ─────────────────────────────────
+
+    (function () {
+      var handle = document.getElementById('resizeHandle');
+      var startX, startY, startW, startH;
+      var MIN_W = 400, MIN_H = 400, MAX_W = 1400, MAX_H = 900;
+
+      handle.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = window.innerWidth;
+        startH = window.innerHeight;
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      function onMove(e) {
+        var w = Math.min(MAX_W, Math.max(MIN_W, startW + (e.clientX - startX)));
+        var h = Math.min(MAX_H, Math.max(MIN_H, startH + (e.clientY - startY)));
+        parent.postMessage({ pluginMessage: { type: 'resize', width: w, height: h } }, '*');
+      }
+
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+    })();
+
+    // ─── Panel Divider Resize ────────────────────────────
+
+    (function () {
+      var divider = document.getElementById('panelDivider');
+      var panelLeft = document.querySelector('.panel-left');
+      var startX, startW;
+      var MIN_LEFT = 200, MAX_LEFT = 500;
+
+      divider.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        startX = e.clientX;
+        startW = panelLeft.offsetWidth;
+        divider.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      function onMove(e) {
+        var newW = startW + (e.clientX - startX);
+        newW = Math.max(MIN_LEFT, Math.min(MAX_LEFT, newW));
+        panelLeft.style.width = newW + 'px';
+      }
+
+      function onUp() {
+        divider.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+    })();
+
+    // ─── State ──────────────────────────────────────────
+
+    var currentFindings = [];     // ALL findings from engine
+    var filteredFindings = [];    // after filters applied
+    var selectionInfo = [];
+    var fixedCount = 0;
+    var activeIssueFilter = 'all';  // 'all' | 'missing' | 'incorrect'
+    var activePropGroups = {
+      'Fill': true, 'Stroke': true, 'Spacing': true,
+      'Sizing': true, 'Text': true, 'Effect': true, 'Corner Radius': true
+    };
+    var groupByKey = '__propertyGroup'; // default: group by property type
+
+    // ─── DOM Refs ───────────────────────────────────────
+
+    var selectionBadge = document.getElementById('selectionBadge');
+    var scanBtn = document.getElementById('scanBtn');
+    var emptyState = document.getElementById('emptyState');
+    var loadingState = document.getElementById('loadingState');
+    var allClearState = document.getElementById('allClearState');
+    var resultsContainer = document.getElementById('resultsContainer');
+    var findingsList = document.getElementById('findingsList');
+    var noFilterResults = document.getElementById('noFilterResults');
+    var kpiBar = document.getElementById('kpiBar');
+    var kpiTotal = document.getElementById('kpiTotal');
+    var kpiMissing = document.getElementById('kpiMissing');
+    var kpiIncorrect = document.getElementById('kpiIncorrect');
+    var kpiFixed = document.getElementById('kpiFixed');
+    var filterSection = document.getElementById('filterSection');
+    var issueFilterRow = document.getElementById('issueFilterRow');
+    var propFilterRow = document.getElementById('propFilterRow');
+    var deselectAllLink = document.getElementById('deselectAllLink');
+    var groupBySelect = document.getElementById('groupBySelect');
+    var missingCount = document.getElementById('missingCount');
+    var incorrectCount = document.getElementById('incorrectCount');
+    var summaryFooter = document.getElementById('summaryFooter');
+    var applyBtn = document.getElementById('applyBtn');
+    var selectAllCheck = document.getElementById('selectAllCheck');
+    var selectedCountEl = document.getElementById('selectedCount');
+    var toast = document.getElementById('toast');
+    var resultsHeader = document.getElementById('resultsHeader');
+    var filteredCountEl = document.getElementById('filteredCount');
+
+    // ─── Helpers ────────────────────────────────────────
+
+    function escHtml(str) {
+      var d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function formatProps(props, excludeKey) {
+      if (!props || typeof props !== 'object') return '⚠ No Property Defined';
+      var parts = [];
+      for (var key in props) {
+        if (props.hasOwnProperty(key) && key !== excludeKey) {
+          parts.push('◇ ' + key + ': ' + props[key]);
+        }
+      }
+      return parts.length > 0 ? parts.join(' | ') : '⚠ No Property Defined';
+    }
+
+    function formatLayerType(type) {
+      if (!type) return '⚠ Unknown Layer Type';
+      var typeMap = {
+        'COMPONENT': 'Frame',
+        'COMPONENT_SET': 'Frame',
+        'INSTANCE': 'Instance'
+      };
+      if (typeMap[type]) return typeMap[type];
+      return type.charAt(0).toUpperCase() + type.slice(1).toLowerCase().replace(/_([a-z])/g, function (m, c) { return ' ' + c.toUpperCase(); });
+    }
+
+    function showToast(msg, type) {
+      toast.textContent = msg;
+      toast.className = 'toast show' + (type === 'error' ? ' error' : '');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(function () { toast.className = 'toast'; }, 3000);
+    }
+
+    function showState(state) {
+      emptyState.style.display = 'none';
+      loadingState.classList.remove('show');
+      allClearState.style.display = 'none';
+      resultsContainer.style.display = 'none';
+      resultsHeader.style.display = 'none';
+
+      switch (state) {
+        case 'empty':
+          emptyState.style.display = 'flex';
+          summaryFooter.style.display = 'none';
+          kpiBar.style.display = 'none';
+          filterSection.style.display = 'none';
+          break;
+        case 'loading':
+          loadingState.classList.add('show');
+          break;
+        case 'allClear':
+          allClearState.style.display = 'flex';
+          kpiBar.style.display = 'grid';
+          filterSection.style.display = 'none';
+          break;
+        case 'results':
+          resultsContainer.style.display = 'block';
+          resultsHeader.style.display = 'flex';
+          kpiBar.style.display = 'grid';
+          filterSection.style.display = 'block';
+          break;
+      }
+    }
+
+    // ─── Filter Logic ───────────────────────────────────
+
+    function applyFilters() {
+      filteredFindings = currentFindings.filter(function (f) {
+        // Axis 1: Issue type
+        if (activeIssueFilter !== 'all' && f.issueType !== activeIssueFilter) return false;
+        // Axis 2: Property group
+        if (!activePropGroups[f.propertyGroup]) return false;
+        return true;
+      });
+      renderFilteredFindings();
+    }
+
+    // ─── Issue Type Filter Clicks ────────────────────────
+
+    var issueChips = issueFilterRow.querySelectorAll('.issue-chip');
+    for (var i = 0; i < issueChips.length; i++) {
+      issueChips[i].addEventListener('click', function () {
+        for (var j = 0; j < issueChips.length; j++) issueChips[j].classList.remove('active');
+        this.classList.add('active');
+        activeIssueFilter = this.getAttribute('data-filter');
+        applyFilters();
+      });
+    }
+
+    // ─── Property Type Filter Clicks ─────────────────────
+
+    var propChips = propFilterRow.querySelectorAll('.prop-chip');
+    for (var pi = 0; pi < propChips.length; pi++) {
+      propChips[pi].addEventListener('click', function () {
+        var g = this.getAttribute('data-group');
+        activePropGroups[g] = !activePropGroups[g];
+        this.classList.toggle('inactive', !activePropGroups[g]);
+        applyFilters();
+      });
+    }
+
+    deselectAllLink.addEventListener('click', function () {
+      var allActive = true;
+      for (var g in activePropGroups) { if (!activePropGroups[g]) { allActive = false; break; } }
+
+      // Toggle: if all active → deselect all; if some inactive → select all
+      var newState = !allActive;
+      for (var g in activePropGroups) activePropGroups[g] = newState;
+      for (var ci = 0; ci < propChips.length; ci++) {
+        propChips[ci].classList.toggle('inactive', !newState);
+      }
+      deselectAllLink.textContent = newState ? 'Deselect All' : 'Select All';
+      applyFilters();
+    });
+
+    // ─── Group By Select ─────────────────────────────────
+
+    groupBySelect.addEventListener('change', function () {
+      groupByKey = groupBySelect.value;
+      applyFilters();
+    });
+
+    // ─── Selection ──────────────────────────────────────
+
+    function updateSelectionBadge(sel) {
+      selectionInfo = sel;
+      if (sel.length === 0) {
+        selectionBadge.textContent = 'No selection';
+        selectionBadge.className = 'selection-badge empty';
+        scanBtn.disabled = true;
+      } else {
+        var cs = sel.filter(function (s) { return s.type === 'COMPONENT_SET'; }).length;
+        var comp = sel.filter(function (s) { return s.type === 'COMPONENT'; }).length;
+        var other = sel.length - cs - comp;
+        var parts = [];
+        if (cs) parts.push(cs + ' component set' + (cs > 1 ? 's' : ''));
+        if (comp) parts.push(comp + ' component' + (comp > 1 ? 's' : ''));
+        if (other) parts.push(other + ' layer' + (other > 1 ? 's' : ''));
+        selectionBadge.textContent = '⎔ ' + parts.join(', ') + ' selected';
+        selectionBadge.className = 'selection-badge';
+        scanBtn.disabled = false;
+      }
+    }
+
+    // ─── Scan Button ────────────────────────────────────
+
+    scanBtn.addEventListener('click', function () {
+      parent.postMessage({ pluginMessage: { type: 'scan' } }, '*');
+    });
+
+    // ─── Apply Button ───────────────────────────────────
+
+    applyBtn.addEventListener('click', function () {
+      var checks = document.querySelectorAll('.finding-check input:checked');
+      var fixes = [];
+      for (var ci = 0; ci < checks.length; ci++) {
+        var id = checks[ci].getAttribute('data-id');
+        var f = currentFindings.find(function (ff) { return ff.id === id; });
+        if (f && f.suggestedVariableId) {
+          fixes.push({
+            id: f.id,
+            layerNodeId: f.layerNodeId,
+            property: f.property,
+            paintIndex: f.paintIndex,
+            suggestedVariableId: f.suggestedVariableId
+          });
+        }
+      }
+      if (fixes.length === 0) {
+        showToast('No fixes selected.', 'error');
+        return;
+      }
+      parent.postMessage({ pluginMessage: { type: 'apply-fixes', fixes: fixes } }, '*');
+    });
+
+    // ─── Select All ─────────────────────────────────────
+
+    selectAllCheck.addEventListener('change', function () {
+      var checked = selectAllCheck.checked;
+      var boxes = document.querySelectorAll('.finding-check input');
+      for (var bi = 0; bi < boxes.length; bi++) {
+        if (!boxes[bi].disabled) boxes[bi].checked = checked;
+      }
+      updateSelectedCount();
+    });
+
+    function updateSelectedCount() {
+      var total = document.querySelectorAll('.finding-check input:not(:disabled)').length;
+      var selected = document.querySelectorAll('.finding-check input:checked').length;
+      selectedCountEl.textContent = selected + ' of ' + total + ' selected';
+      applyBtn.disabled = selected === 0;
+
+      if (total > 0) {
+        selectAllCheck.checked = selected === total;
+        selectAllCheck.indeterminate = selected > 0 && selected < total;
+      }
+    }
+
+    // ─── Render Findings ────────────────────────────────
+
+    function formatVariantValues(variantProps, excludeKey) {
+      // Show only the values (no keys), separated by · , excluding the grouping key
+      if (!variantProps || typeof variantProps !== 'object') return '';
+      var vals = [];
+      for (var key in variantProps) {
+        if (variantProps.hasOwnProperty(key) && key !== excludeKey) {
+          vals.push(variantProps[key]);
+        }
+      }
+      return vals.length > 0 ? vals.join(' · ') : '';
+    }
+
+    function updateKPIs() {
+      var total = currentFindings.length;
+      var missing = 0;
+      var incorrect = 0;
+      for (var i = 0; i < currentFindings.length; i++) {
+        if (currentFindings[i].issueType === 'missing') missing++;
+        else incorrect++;
+      }
+      kpiTotal.textContent = total;
+      kpiMissing.textContent = missing;
+      kpiIncorrect.textContent = incorrect;
+      kpiFixed.textContent = fixedCount;
+    }
+
+    function renderFilteredFindings() {
+      findingsList.innerHTML = '';
+
+      if (filteredFindings.length === 0) {
+        noFilterResults.style.display = 'flex';
+        summaryFooter.style.display = 'none';
+        return;
+      }
+
+      noFilterResults.style.display = 'none';
+      filteredCountEl.textContent = filteredFindings.length;
+
+      // Stats
+      var missing = 0;
+      var incorrect = 0;
+      for (var si = 0; si < filteredFindings.length; si++) {
+        if (filteredFindings[si].issueType === 'missing') missing++;
+        else incorrect++;
+      }
+      missingCount.textContent = missing;
+      incorrectCount.textContent = incorrect;
+      summaryFooter.style.display = 'flex';
+
+      // Group findings by component set name + selected groupByKey
+      var groups = {};
+      var groupOrder = [];
+      var groupMeta = {}; // stores { csName, gValue } for each composite key
+      for (var i = 0; i < filteredFindings.length; i++) {
+        var f = filteredFindings[i];
+        var gValue;
+        if (groupByKey === '__propertyGroup') {
+          gValue = f.propertyGroup || 'Other';
+        } else {
+          // Group by a variant property value
+          gValue = (f.variantProps && f.variantProps[groupByKey]) || 'Other';
+        }
+        var csName = f.componentSetName || '';
+        var gKey = csName + '|||' + gValue; // composite key
+        if (!groups[gKey]) {
+          groups[gKey] = [];
+          groupOrder.push(gKey);
+          groupMeta[gKey] = { csName: csName, gValue: gValue };
+        }
+        groups[gKey].push(f);
+      }
+
+      // Sort groups: first by component set name, then by group value
+      if (groupByKey === '__propertyGroup') {
+        var canonOrder = ['Fill', 'Stroke', 'Spacing', 'Sizing', 'Text', 'Effect', 'Corner Radius'];
+        groupOrder.sort(function (a, b) {
+          var ma = groupMeta[a], mb = groupMeta[b];
+          var cmp = ma.csName.localeCompare(mb.csName);
+          if (cmp !== 0) return cmp;
+          var ai = canonOrder.indexOf(ma.gValue);
+          var bi = canonOrder.indexOf(mb.gValue);
+          if (ai === -1) ai = 999;
+          if (bi === -1) bi = 999;
+          return ai - bi;
+        });
+      } else {
+        groupOrder.sort(function (a, b) {
+          var ma = groupMeta[a], mb = groupMeta[b];
+          var cmp = ma.csName.localeCompare(mb.csName);
+          if (cmp !== 0) return cmp;
+          return ma.gValue.localeCompare(mb.gValue);
+        });
+      }
+
+      // Determine the exclude key for variant values display
+      var excludeKey = (groupByKey !== '__propertyGroup') ? groupByKey : null;
+
+      for (var oi = 0; oi < groupOrder.length; oi++) {
+        var gName = groupOrder[oi];
+        var items = groups[gName];
+        if (!items) continue;
+
+        var group = document.createElement('div');
+        group.className = 'variant-group';
+
+        // Build header label from group metadata
+        var meta = groupMeta[gName];
+        var headerLabel = meta.csName ? meta.csName + ' > ' + meta.gValue : meta.gValue;
+
+        var header = document.createElement('div');
+        header.className = 'variant-header';
+        header.innerHTML = '<div class="variant-title"><span class="variant-arrow open">▶</span>'
+          + escHtml(headerLabel) + '</div>'
+          + '<span class="variant-issues-count has-issues">'
+          + items.length + ' issue' + (items.length > 1 ? 's' : '') + '</span>';
+
+        var body = document.createElement('div');
+        body.className = 'variant-body open';
+
+        header.addEventListener('click', (function (bodyRef, headerRef) {
+          return function () {
+            var arrow = headerRef.querySelector('.variant-arrow');
+            var isOpen = bodyRef.classList.toggle('open');
+            arrow.classList.toggle('open', isOpen);
+          };
+        })(body, header));
+
+        for (var fi = 0; fi < items.length; fi++) {
+          var finding = items[fi];
+          var row = document.createElement('div');
+          row.className = 'finding-row';
+          var hasSuggestion = !!finding.suggestedVariableId;
+
+          // Simplified variant values (just values, no keys, no '=')
+          var variantVals = formatVariantValues(finding.variantProps, excludeKey);
+
+          // Current variable display
+          var currentHtml = '';
+          if (finding.currentVariableName) {
+            currentHtml = '<span class="var-name">' + escHtml(finding.currentVariableName) + '</span>';
+          } else if (finding.currentValue) {
+            if (finding.currentValue.charAt(0) === '#') {
+              currentHtml = '<span class="color-swatch" style="background:' + finding.currentValue + '"></span>'
+                + '<span class="var-name none">' + escHtml(finding.currentValue) + '</span>';
+            } else {
+              currentHtml = '<span class="var-name none">' + escHtml(finding.currentValue) + '</span>';
+            }
+          } else {
+            currentHtml = '<span class="var-name none">No variable</span>';
+          }
+
+          // Suggested variable display
+          var suggestedHtml = finding.suggestedVariableName
+            ? '<span class="var-name">' + escHtml(finding.suggestedVariableName) + '</span>'
+            : '<span class="var-name none">No match found</span>';
+
+          // Build row — simplified format:
+          // LayerName  Hover · Brand  [Fill badge]  [MISSING tag]
+          row.innerHTML = '<div class="finding-check">'
+            + '<input type="checkbox" data-id="' + finding.id + '"' + (!hasSuggestion ? ' disabled' : '') + '>'
+            + '</div>'
+            + '<div class="finding-details">'
+            + '<div class="finding-headline">'
+            + '<span class="finding-layer">' + escHtml(formatProps(finding.variantProps, excludeKey)) + '</span>'
+            + '<span class="finding-dot">·</span>'
+            + '<span class="finding-variant-vals">' + escHtml(formatLayerType(finding.layerType)) + '</span>'
+            + (groupByKey !== '__propertyGroup'
+              ? '<span class="finding-dot">·</span>'
+              + '<span class="finding-variant-vals">' + escHtml(finding.propertyGroup) + '</span>'
+              : '')
+            + '<span class="finding-dot">·</span>'
+            + '<span class="tag tag-' + finding.issueType + '">' + finding.issueType + '</span>'
+            + '</div>'
+            + '<div class="finding-values">'
+            + '<div class="finding-var-line"><span class="finding-label">Current</span><span class="finding-arrow">→</span>' + currentHtml + '</div>'
+            + '<div class="finding-var-line"><span class="finding-label">Suggested</span><span class="finding-arrow">→</span>' + suggestedHtml + '</div>'
+            + '</div>'
+            + '<div class="finding-actions">'
+            + '<button class="btn-highlight" data-node-id="' + escHtml(finding.layerNodeId) + '" title="Select and zoom to this layer">'
+            + '<svg viewBox="0 0 16 16"><path d="M3 1C1.9 1 1 1.9 1 3v3h1.5V3c0-.3.2-.5.5-.5h3V1H3zm10 0h-3v1.5h3c.3 0 .5.2.5.5v3H15V3c0-1.1-.9-2-2-2zM1 10v3c0 1.1.9 2 2 2h3v-1.5H3c-.3 0-.5-.2-.5-.5v-3H1zm12.5 0v3c0 .3-.2.5-.5.5h-3V15h3c1.1 0 2-.9 2-2v-3h-1.5z"/></svg>'
+            + 'Highlight'
+            + '</button>'
+            + '</div>'
+            + '</div>';
+
+          var checkbox = row.querySelector('input[type="checkbox"]');
+          checkbox.addEventListener('change', updateSelectedCount);
+
+          var highlightBtn = row.querySelector('.btn-highlight');
+          highlightBtn.addEventListener('click', function () {
+            var nodeId = this.getAttribute('data-node-id');
+            parent.postMessage({ pluginMessage: { type: 'highlight-node', nodeId: nodeId } }, '*');
+          });
+
+          body.appendChild(row);
+        }
+
+        group.appendChild(header);
+        group.appendChild(body);
+        findingsList.appendChild(group);
+      }
+
+      updateSelectedCount();
+    }
+
+    function renderFindings(findings) {
+      currentFindings = findings;
+
+      if (findings.length === 0) {
+        showState('allClear');
+        summaryFooter.style.display = 'none';
+        updateKPIs();
+        return;
+      }
+
+      showState('results');
+
+      // Reset filters to default
+      activeIssueFilter = 'all';
+      var ichips = issueFilterRow.querySelectorAll('.issue-chip');
+      for (var ic = 0; ic < ichips.length; ic++) {
+        ichips[ic].classList.toggle('active', ichips[ic].getAttribute('data-filter') === 'all');
+      }
+
+      // Only enable prop chips that have findings
+      var foundGroups = {};
+      for (var fg = 0; fg < findings.length; fg++) {
+        foundGroups[findings[fg].propertyGroup] = true;
+      }
+      for (var pci = 0; pci < propChips.length; pci++) {
+        var g = propChips[pci].getAttribute('data-group');
+        var hasFindings = !!foundGroups[g];
+        activePropGroups[g] = hasFindings;
+        propChips[pci].classList.toggle('inactive', !hasFindings);
+        propChips[pci].style.display = hasFindings ? '' : 'none';
+      }
+
+      // Populate Group By dropdown with variant property keys
+      groupBySelect.innerHTML = '<option value="__propertyGroup">Variable Type</option>';
+      var allKeys = {};
+      for (var ki = 0; ki < findings.length; ki++) {
+        var vp = findings[ki].variantProps;
+        if (vp) {
+          for (var k in vp) {
+            if (vp.hasOwnProperty(k)) allKeys[k] = true;
+          }
+        }
+      }
+      var sortedKeys = Object.keys(allKeys).sort();
+      if (sortedKeys.length > 0) {
+        var optGroup = document.createElement('optgroup');
+        optGroup.label = 'Component Properties';
+        for (var ski = 0; ski < sortedKeys.length; ski++) {
+          var opt = document.createElement('option');
+          opt.value = sortedKeys[ski];
+          opt.textContent = sortedKeys[ski];
+          optGroup.appendChild(opt);
+        }
+        groupBySelect.appendChild(optGroup);
+      }
+      groupByKey = '__propertyGroup';
+      groupBySelect.value = '__propertyGroup';
+
+      updateKPIs();
+      applyFilters();
+    }
+
+    // ─── State Management ───────────────────────────────
+
+    // ─── Message Handler ────────────────────────────────
+
+    window.onmessage = function (e) {
+      var msg = e.data.pluginMessage;
+      if (!msg) return;
+
+      switch (msg.type) {
+        case 'init':
+        case 'selection-changed':
+          updateSelectionBadge(msg.selection);
+          break;
+
+        case 'scan-started':
+          showState('loading');
+          document.getElementById('loadingTitle').textContent = 'Scanning…';
+          document.getElementById('loadingStep').textContent = 'Preparing…';
+          fixedCount = 0;
+          break;
+
+        case 'scan-progress':
+          document.getElementById('loadingStep').textContent = msg.step || '';
+          break;
+
+        case 'results':
+          renderFindings(msg.findings);
+          break;
+
+        case 'error':
+          showToast(msg.message, 'error');
+          showState('empty');
+          break;
+
+        case 'fixing-started':
+          showState('loading');
+          document.getElementById('loadingTitle').textContent = 'Applying fixes…';
+          document.getElementById('loadingStep').textContent = 'Starting…';
+          applyBtn.disabled = true;
+          break;
+
+        case 'fix-progress':
+          document.getElementById('loadingStep').textContent = msg.step || '';
+          break;
+
+        case 'fixes-applied':
+          fixedCount += msg.applied;
+          kpiFixed.textContent = fixedCount;
+          if (msg.applied > 0) {
+            showToast(msg.applied + ' fix' + (msg.applied > 1 ? 'es' : '') + ' applied successfully!');
+          }
+          if (msg.failed > 0) {
+            showToast(msg.failed + ' fix' + (msg.failed > 1 ? 'es' : '') + ' failed. ' + (msg.errors ? msg.errors[0] : ''), 'error');
+          }
+          // Re-scan to refresh results
+          parent.postMessage({ pluginMessage: { type: 'scan' } }, '*');
+          break;
+      }
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "target": "ES2017",
+        "lib": [
+            "ES2017",
+            "ES2019.Object"
+        ],
+        "strict": true,
+        "moduleResolution": "node",
+        "skipLibCheck": true,
+        "typeRoots": [
+            "./node_modules/@figma/plugin-typings",
+            "./node_modules/@types"
+        ]
+    },
+    "files": [
+        "./code.ts"
+    ]
+}
